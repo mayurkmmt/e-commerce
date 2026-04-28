@@ -1,0 +1,17 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "FastAPI Debugger",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "uvicorn",  // ✅ file ki jagah uvicorn use karo
+            "args": [
+                "main:app",
+                "--reload"
+            ],
+            "jinja": true,
+            "justMyCode": true
+        }
+    ]
+}

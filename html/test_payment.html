@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<body>
+  <button onclick="payNow()">Pay Now</button>
+
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <script>
+    async function payNow() {
+      // 1. Hit your create endpoint first to get razorpay_order_id
+      const res = await fetch("http://127.0.0.1:8000/payments/create/1", {
+        method: "POST",
+        headers: { "Authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhbmtpdGEwMSIsImV4cCI6MTc3NzQ2MTM5OX0.HQtTUz3CYmZK5Y32wjaO7MYhxg4Bz2A0PPyeRKPG4Co"}
+      });
+      const data = await res.json();
+
+      // 2. Open Razorpay checkout
+      const options = {
+        key: data.key_id,
+        amount: data.amount * 100,
+        currency: "INR",
+        order_id: data.razorpay_order_id,
+        handler: function (response) {
+          // 3. These are printed in console after successful payment
+          console.log("razorpay_payment_id:", response.razorpay_payment_id);
+          console.log("razorpay_order_id:",  response.razorpay_order_id);
+          console.log("razorpay_signature:",  response.razorpay_signature);
+        }
+      };
+      new Razorpay(options).open();
+    }
+  </script>
+</body>
+</html>

@@ -10,7 +10,7 @@ from dotenv import load_dotenv
 
 from database import get_db
 from models import Payment, Order, User
-from schemas import PaymentResponse
+from schema import PaymentResponse
 from routers.auth import get_current_user
 
 load_dotenv()
@@ -96,3 +96,22 @@ def verify_payment(
     db.commit()
     db.refresh(payment)
     return payment
+
+
+# Add a test endpoint temporarily in payments.py
+@router.get("/test/payments/{razorpay_order_id}")
+def get_payments_for_order(razorpay_order_id: str):
+    payments = razorpay_client.order.payments(razorpay_order_id)
+    return payments
+
+
+# Add another test endpoint
+@router.get("/test/signature")
+def generate_test_signature(razorpay_order_id: str, razorpay_payment_id: str):
+    message = f"{razorpay_order_id}|{razorpay_payment_id}"
+    signature = hmac.new(
+        os.getenv("RAZORPAY_KEY_SECRET").encode(),
+        message.encode(),
+        hashlib.sha256
+    ).hexdigest()
+    return {"signature": signature}

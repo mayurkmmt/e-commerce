@@ -2,13 +2,13 @@ import pytest
 
 @pytest.fixture
 def auth_token(client):
-    # Pehle user register karo
+    # First register a user
     client.post("/auth/register", json={
         "username": "itemtestuser",
         "email": "itemtest@example.com",
         "password": "test123"
     })
-    # Login karke token lo
+    # Then login to get the token
     response = client.post("/auth/login", data={
         "username": "itemtestuser",
         "password": "test123"
@@ -35,13 +35,13 @@ def test_get_item_not_found(client, auth_token):
     assert response.status_code == 404
 
 def test_delete_item(client, auth_token):
-    # Pehle create karo
+    # First create an item to delete
     create = client.post("/items/", data={
         "name": "Delete Me",
         "price": 10.0,
     }, headers={"Authorization": f"Bearer {auth_token}"})
     item_id = create.json()["id"]
 
-    # Phir delete karo
+    # Then delete it
     response = client.delete(f"/items/{item_id}", headers={"Authorization": f"Bearer {auth_token}"})
     assert response.status_code == 200

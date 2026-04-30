@@ -5,25 +5,24 @@ from sqlalchemy.orm import sessionmaker
 from database import Base, get_db
 from main import app
 
-# Alag test DB — original items.db touch nahi hogi
 TEST_DATABASE_URL = "sqlite:///./test.db"
 
 engine = create_engine(TEST_DATABASE_URL, connect_args={"check_same_thread": False})
 TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
-# Test shuru hone se pehle tables bano, khatam hone ke baad delete
-@pytest.fixture(scope="session")
-def db():
-    Base.metadata.create_all(bind=engine)
-    yield
-    Base.metadata.drop_all(bind=engine)
 
-# Original get_db ko override karo test DB se
-@pytest.fixture(scope="session")
+@pytest.fixture(scope="function")  # ✅ was "session"
+def db():
+    Base.metadata.create_all(bind=engine)  # create fresh tables
+    yield
+    Base.metadata.drop_all(bind=engine)    # wipe everything after each test
+
+
+@pytest.fixture(scope="function")
 def client(db):
     def override_get_db():
         try:
-            session = TestingSessionLocal()  # db → session rename karo
+            session = TestingSessionLocal()
             yield session
         finally:
             session.close()
